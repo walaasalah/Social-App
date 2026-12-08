@@ -100,6 +100,7 @@ export default function NewsFeed() {
                 key={post._id}
                 post={post}
                 onDeleted={removePost}
+                onShared={loadPosts}
                 onUpdated={(updated) => {
                   if (view === "saved" && !updated.bookmarked) removePost(updated._id);
                   else updatePost(updated);

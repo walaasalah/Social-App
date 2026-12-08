@@ -1,6 +1,12 @@
 import axios from "axios";
 const baseUrl = import.meta.env.VITE_BASE_URL;
 
+export function SharePost(postId: string, caption: string) {
+  return axios.post(`${baseUrl}/posts/${postId}/share`, caption ? { body: caption } : {}, {
+    headers: { Authorization: `Bearer ${localStorage.getItem("userToken")}` },
+  });
+}
+
 export function TogglePostBookmark(postId: string) {
   return axios.put(
     `${baseUrl}/posts/${postId}/bookmark`,

@@ -1,6 +1,6 @@
 import axios from "axios";
 import toast from "react-hot-toast";
-import { DeletePost, TogglePostBookmark } from "../../Services/Post.service";
+import { DeletePost, SharePost, TogglePostBookmark } from "../../Services/Post.service";
 import EditPost from "./EditPost";
 import { useContext, useRef, useState } from "react";
 import {
@@ -29,11 +29,13 @@ export default function PostCard({
   isDetails = false,
   onDeleted,
   onUpdated,
+  onShared,
 }: {
   post: PostCardInterface;
   isDetails?: boolean;
   onDeleted?: (id: string) => void;
   onUpdated?: (post: PostCardInterface) => void;
+  onShared?: () => void;
 }) {
   const [updatedPost, setUpdatedPost] = useState<PostCardInterface | null>(
     null,
@@ -65,6 +67,42 @@ export default function PostCard({
       Boolean(UserDetails?.bookmarks?.includes(post._id)));
   const [savingPost, setSavingPost] = useState(false);
   const bookmarkPending = useRef(false);
+  const sharePending = useRef(false);
+  const [sharingPost, setSharingPost] = useState(false);
+  const [addedShares, setAddedShares] = useState(0);
+
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareCaption, setShareCaption] = useState("");
+  const [shareError, setShareError] = useState("");
+
+  function changeShareOpen(open: boolean) {
+    if (sharePending.current) return;
+    setShareOpen(open);
+    setShareCaption("");
+    setShareError("");
+  }
+
+  async function sharePost() {
+    if (!UserDetails || sharePending.current) return;
+    sharePending.current = true;
+    setSharingPost(true);
+    setShareError("");
+    try {
+      await SharePost(post._id, shareCaption.trim());
+      setShareOpen(false);
+      setAddedShares((count) => count + 1);
+      toast.success("Post shared.");
+      onShared?.();
+    } catch (error) {
+      setShareError(
+        (axios.isAxiosError(error) && error.response?.data?.message) ||
+          "Could not share this post. Please try again.",
+      );
+    } finally {
+      sharePending.current = false;
+      setSharingPost(false);
+    }
+  }
 
   async function toggleSaved() {
     if (!UserDetails || bookmarkPending.current) return;
@@ -406,7 +444,7 @@ export default function PostCard({
       <div className="mx-4 flex items-center justify-between border-b border-gray-200 py-3 text-xs text-gray-500">
         <span>{post.likesCount + Number(isLiked)} likes</span>
         <div className="flex flex-wrap items-center justify-end gap-3">
-          <span>{post.sharesCount} shares</span>
+          <span>{(post.sharesCount ?? 0) + addedShares} shares</span>
           <span>
             {Math.max(0, post.commentsCount + addedComments)} comments
           </span>
@@ -447,10 +485,94 @@ export default function PostCard({
         >
           <MessageCircle size={18} aria-hidden="true" /> Comment
         </button>
-        <span className="flex items-center gap-2">
-          <Share2 size={18} aria-hidden="true" /> Share
-        </span>
+        <button
+          type="button"
+          onClick={() => changeShareOpen(true)}
+          disabled={sharingPost || !UserDetails}
+          className="flex items-center gap-2 disabled:opacity-50"
+        >
+          <Share2 size={18} aria-hidden="true" />
+          {sharingPost ? "Sharing..." : "Share"}
+        </button>
       </div>
+
+      <Modal.Backdrop
+        isOpen={shareOpen}
+        onOpenChange={changeShareOpen}
+        isDismissable={!sharingPost}
+        isKeyboardDismissDisabled={sharingPost}
+        className="bg-slate-900/60"
+      >
+        <Modal.Container placement="center" size="lg" className="w-full! p-4!">
+          <Modal.Dialog className="w-full max-w-[560px]! gap-0 overflow-hidden rounded-2xl bg-white p-0! shadow-xl">
+            <Modal.Header className="flex flex-row! items-center justify-between border-b border-slate-200 px-4 py-3">
+              <Modal.Heading className="text-base font-bold text-slate-900">
+                Share post
+              </Modal.Heading>
+              <Button
+                isIconOnly
+                variant="ghost"
+                aria-label="Close share dialog"
+                isDisabled={sharingPost}
+                onPress={() => changeShareOpen(false)}
+                className="size-8 text-slate-500"
+              >
+                <X size={16} aria-hidden="true" />
+              </Button>
+            </Modal.Header>
+            <Modal.Body className="m-0! space-y-3 px-4 py-4">
+              <textarea
+                aria-label="Share caption"
+                placeholder="Say something about this..."
+                value={shareCaption}
+                onChange={(event) => setShareCaption(event.target.value)}
+                disabled={sharingPost}
+                rows={3}
+                className="w-full resize-y rounded-xl border border-slate-300 p-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+              />
+              <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-900">
+                <div className="flex items-center gap-2">
+                  <img src={post.user.photo} alt="" className="size-8 rounded-full object-cover" />
+                  <div>
+                    <p className="text-sm font-bold">{post.user.name}</p>
+                    {post.user.username && (
+                      <p className="text-xs text-slate-500">@{post.user.username}</p>
+                    )}
+                  </div>
+                </div>
+                {post.body && (
+                  <p className="whitespace-pre-wrap break-words text-sm">{post.body}</p>
+                )}
+                {post.image && (
+                  <img
+                    src={post.image}
+                    alt="Post attachment"
+                    className="max-h-[220px] w-full rounded-lg object-cover"
+                  />
+                )}
+              </div>
+              {shareError && <p role="alert" className="text-sm text-red-600">{shareError}</p>}
+            </Modal.Body>
+            <Modal.Footer className="mt-0! flex justify-end gap-2 border-t border-slate-200 px-4 py-3">
+              <Button
+                variant="secondary"
+                isDisabled={sharingPost}
+                onPress={() => changeShareOpen(false)}
+                className="rounded-lg border border-slate-300 bg-white font-semibold text-slate-700"
+              >
+                Cancel
+              </Button>
+              <Button
+                isDisabled={sharingPost}
+                onPress={sharePost}
+                className="rounded-lg bg-blue-600 font-semibold text-white"
+              >
+                {sharingPost ? "Sharing..." : "Share now"}
+              </Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
 
       {(comments.length > 0 || post.commentsCount > 0 || showAllComments) && (
         <section aria-label="Comments" className="space-y-3 bg-slate-50 p-4">
