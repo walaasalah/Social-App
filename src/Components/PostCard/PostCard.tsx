@@ -1,7 +1,9 @@
+import SavedBadge from "./SavedBadge";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { DeletePost, SharePost, TogglePostBookmark } from "../../Services/Post.service";
 import EditPost from "./EditPost";
+import ProfileLink from "../SuggestedFriends/ProfileLink";
 import { useContext, useRef, useState } from "react";
 import {
   Bookmark,
@@ -208,16 +210,18 @@ export default function PostCard({
   return (
     <article className="mb-4 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-black/5">
       <header className="flex items-center gap-3 p-4">
-        <img
-          src={post.user.photo}
-          alt={post.user.name}
-          className="h-11 w-11 rounded-full object-cover"
-        />
+        <ProfileLink userId={post.user._id} className="shrink-0 rounded-full">
+          <img
+            src={post.user.photo}
+            alt={post.user.name}
+            className="h-11 w-11 rounded-full object-cover"
+          />
+        </ProfileLink>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-gray-900">
-            {post.user.name}
-          </p>
-          <p className="text-xs text-gray-500">@{post.user.username}</p>
+          <ProfileLink userId={post.user._id} className="block w-fit max-w-full hover:underline">
+            <p className="truncate text-sm font-semibold text-gray-900">{post.user.name}</p>
+            <p className="text-xs text-gray-500">@{post.user.username}</p>
+          </ProfileLink>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500">
             <time dateTime={post.createdAt}>
               {moment(post.createdAt).fromNow()}
@@ -393,10 +397,11 @@ export default function PostCard({
       ) : (
         <>
           {post.body && (
-            <p className="whitespace-pre-wrap break-words px-4 pb-4 text-sm leading-6 text-gray-800">
+            <p className={`whitespace-pre-wrap break-words px-4 text-sm leading-6 text-gray-800 ${isSaved ? "pb-2" : "pb-4"}`}>
               {post.body}
             </p>
           )}
+          {isSaved && <div className="px-4 pb-4"><SavedBadge /></div>}
           {post.image && (
             <img
               src={post.image}
@@ -414,19 +419,16 @@ export default function PostCard({
       {post.isShare && post.sharedPost && (
         <div className="mx-4 mb-4 overflow-hidden rounded-xl border border-gray-200">
           <div className="flex items-center gap-3 p-4">
-            <img
-              src={post.sharedPost.user.photo}
-              alt={post.sharedPost.user.name}
-              className="h-9 w-9 rounded-full object-cover"
-            />
-            <div>
-              <p className="text-sm font-semibold">
-                {post.sharedPost.user.name}
-              </p>
-              <p className="text-xs text-gray-500">
-                @{post.sharedPost.user.username}
-              </p>
-            </div>
+            <ProfileLink userId={post.sharedPost.user._id} className="flex min-w-0 items-center gap-3 hover:underline">
+              <img src={post.sharedPost.user.photo} alt="" className="size-9 shrink-0 rounded-full object-cover" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{post.sharedPost.user.name}</p>
+                <p className="truncate text-xs text-gray-500">@{post.sharedPost.user.username}</p>
+              </div>
+            </ProfileLink>
+            <Link to={`/posts/${post.sharedPost._id}`} className="ml-auto shrink-0 text-xs font-semibold text-blue-600 hover:underline">
+              Original Post
+            </Link>
           </div>
           {post.sharedPost.body && (
             <p className="px-4 pb-4 text-sm">{post.sharedPost.body}</p>

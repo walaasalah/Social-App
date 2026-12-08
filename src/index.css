@@ -13,3 +13,12 @@
     @apply bg-gray-400; /* Change base background */
   }
 }
+
+@layer base {
+  a[href]:not([aria-disabled="true"]),
+  button:not(:disabled):not([aria-disabled="true"]):not([data-disabled]),
+  input:is([type="button"], [type="submit"], [type="reset"], [type="image"]):not(:disabled),
+  :is([role="button"], [role="link"], [role="menuitem"]):not(:disabled):not([aria-disabled="true"]):not([data-disabled]) {
+    cursor: pointer;
+  }
+}

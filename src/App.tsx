@@ -6,6 +6,8 @@ import NotFound from "./Pages/NotFound/NotFound";
 import MainLayout from "./Layout/MainLayout";
 import NewsFeed from "./Pages/NewsFeed/NewsFeed";
 import Profile from "./Pages/Profile/Profile";
+import PublicProfile, { PublicProfileError } from "./Pages/Profile/PublicProfile";
+import { loadPublicProfile } from "./Pages/Profile/publicProfile.loader";
 import Notifications from "./Pages/Notifications/Notifications";
 import Settings from "./Pages/Settings/Settings";
 import Friends from "./Pages/Friends/Friends";
@@ -45,6 +47,12 @@ export default function App() {
         { path: "Feed", element: <NewsFeed /> },
         { path: "posts/:postId", element: <PostDetails /> },
         { path: "Profile", element: <Profile /> },
+        {
+          path: "Profile/:userId",
+          loader: loadPublicProfile,
+          element: <PublicProfile />,
+          errorElement: <PublicProfileError />,
+        },
         { path: "Notifications", element: <Notifications /> },
         { path: "Settings", element: <Settings /> },
         { path: "SuggestedFriends", element: <Friends /> },

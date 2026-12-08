@@ -1,3 +1,5 @@
+import SavedBadge from "../../Components/PostCard/SavedBadge";
+import ProfileLink from "../../Components/SuggestedFriends/ProfileLink";
 import { useCallback, useEffect } from "react";
 import { Link } from "react-router";
 import { Clock3, MessageCircle, Share2, ThumbsUp } from "lucide-react";
@@ -33,6 +35,7 @@ export default function ProfilePosts({
     refetch,
   } = useGet<PostCardInterface[]>(fetchPosts);
   const posts = data ?? [];
+  const bookmarkIds: string[] = JSON.parse(bookmarksKey);
 
   useEffect(() => {
     if (tab === "posts" && data) onCount(data.length);
@@ -80,19 +83,17 @@ export default function ProfilePosts({
           className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
         >
           <header className="flex items-center gap-3 px-5 py-4">
-            <img
-              src={post.user.photo}
-              alt=""
-              className="size-10 rounded-full object-cover"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-slate-900">
-                {post.user.name}
-              </p>
-              <p className="truncate text-xs text-slate-500">
-                @{post.user.username?.replace(/^@/, "")}
-              </p>
-            </div>
+            <ProfileLink userId={post.user._id} className="flex min-w-0 flex-1 items-center gap-3 hover:underline">
+              <img src={post.user.photo} alt="" className="size-10 shrink-0 rounded-full object-cover" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-slate-900">
+                  {post.user.name}
+                </p>
+                <p className="truncate text-xs text-slate-500">
+                  @{post.user.username?.replace(/^@/, "")}
+                </p>
+              </div>
+            </ProfileLink>
             <Link
               to={`/posts/${post._id}`}
               className="text-xs font-semibold text-blue-600 hover:underline"
@@ -105,6 +106,9 @@ export default function ProfilePosts({
               {post.body}
             </p>
           )}
+          {(post.bookmarked || bookmarkIds.includes(post._id)) && (
+            <div className="px-5 pb-4"><SavedBadge /></div>
+          )}
           {post.image && (
             <div className="bg-slate-950">
               <img
@@ -116,7 +120,10 @@ export default function ProfilePosts({
           )}
           {post.isShare && post.sharedPost && (
             <div className="mx-5 mb-4 rounded-xl border border-slate-200 p-3">
-              <p className="text-sm font-bold">{post.sharedPost.user.name}</p>
+              <ProfileLink userId={post.sharedPost.user._id} className="inline-flex items-center gap-2 text-sm font-bold hover:underline">
+                <img src={post.sharedPost.user.photo} alt="" className="size-8 rounded-full object-cover" />
+                {post.sharedPost.user.name}
+              </ProfileLink>
               <p className="mt-2 whitespace-pre-wrap text-sm">
                 {post.sharedPost.body}
               </p>

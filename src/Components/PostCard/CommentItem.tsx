@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import moment from "moment";
 import axios from "axios";
+import ProfileLink from "../SuggestedFriends/ProfileLink";
 import { UserContext } from "../Context/UserContext";
 import {
   DeleteComment,
@@ -206,15 +207,17 @@ export default function CommentItem({
 
   return (
     <div className="flex items-start gap-3">
-      <img
-        src={comment.commentCreator.photo}
-        alt={comment.commentCreator.name}
-        className="h-9 w-9 shrink-0 rounded-full object-cover"
-      />
+      <ProfileLink userId={comment.commentCreator._id} className="shrink-0 rounded-full">
+        <img
+          src={comment.commentCreator.photo}
+          alt={comment.commentCreator.name}
+          className="size-9 rounded-full object-cover"
+        />
+      </ProfileLink>
       <div className="min-w-0 flex-1">
         <div className="rounded-xl bg-white p-3">
           <div className="flex items-start justify-between gap-2">
-            <div>
+            <ProfileLink userId={comment.commentCreator._id} className="hover:underline">
               <p className="text-sm font-semibold">
                 {comment.commentCreator.name}
               </p>
@@ -223,7 +226,7 @@ export default function CommentItem({
                   @{comment.commentCreator.username.replace(/^@/, "")}
                 </p>
               )}
-            </div>
+            </ProfileLink>
             {canRequestDelete && (
               <div className="relative">
                 <button

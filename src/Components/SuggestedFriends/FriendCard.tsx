@@ -1,4 +1,5 @@
 import axios from "axios";
+import ProfileLink from "./ProfileLink";
 import { useContext, useRef, useState } from "react";
 import { Check, LoaderCircle, UserPlus, UserRound } from "lucide-react";
 import toast from "react-hot-toast";
@@ -42,27 +43,29 @@ export default function FriendCard({ friend }: { friend: SuggestedUser }) {
   return (
     <li className="min-w-0 space-y-3 rounded-2xl border border-slate-200 bg-white p-3">
       <div className="flex items-center gap-2.5">
-        {friend.photo ? (
-          <img
-            src={friend.photo}
-            alt=""
-            className="size-10 shrink-0 rounded-full object-cover"
-          />
-        ) : (
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-500">
-            <UserRound size={20} />
-          </span>
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-slate-900">
-            {friend.name}
-          </p>
-          {friend.username && (
-            <p className="truncate text-xs text-slate-500">
-              @{friend.username.replace(/^@/, "")}
-            </p>
+        <ProfileLink userId={friend._id} className="flex min-w-0 flex-1 items-center gap-2.5 hover:underline">
+          {friend.photo ? (
+            <img
+              src={friend.photo}
+              alt=""
+              className="size-10 shrink-0 rounded-full object-cover"
+            />
+          ) : (
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-500">
+              <UserRound size={20} />
+            </span>
           )}
-        </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold text-slate-900">
+              {friend.name}
+            </p>
+            {friend.username && (
+              <p className="truncate text-xs text-slate-500">
+                @{friend.username.replace(/^@/, "")}
+              </p>
+            )}
+          </div>
+        </ProfileLink>
         <button
           type="button"
           onClick={followFriend}

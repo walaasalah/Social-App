@@ -55,3 +55,39 @@ export async function GetMyProfile() {
 
   return data;
 }
+
+
+export interface PublicProfileData {
+  name: string;
+  username?: string;
+  photo?: string;
+}
+
+export async function GetPublicProfile(userId: string, signal: AbortSignal) {
+  const { data } = await axios.get(`${baseUrl}/users/${encodeURIComponent(userId)}/profile`, {
+    signal,
+    headers: { Authorization: `Bearer ${localStorage.getItem("userToken")}` },
+  });
+  const user: PublicProfileData | undefined = data.data?.user ?? data.data?.profile ?? data.user;
+  if (!user?.name) throw new Error("Profile data is missing.");
+  return user;
+}
+
+export async function GetUserPosts(userId: string, signal: AbortSignal) {
+  const limit = 20;
+  const posts: PostCardInterface[] = [];
+  const seen = new Set<string>();
+  for (let page = 1; ; page++) {
+    const { data } = await axios.get(`${baseUrl}/users/${encodeURIComponent(userId)}/posts`, {
+      params: { page, limit },
+      signal,
+      headers: { Authorization: `Bearer ${localStorage.getItem("userToken")}` },
+    });
+    const batch: PostCardInterface[] = data.data?.posts ?? data.posts ?? [];
+    const newPosts = batch.filter((post) => !seen.has(post._id));
+    for (const post of newPosts) seen.add(post._id);
+    posts.push(...newPosts);
+    const totalPages = data.meta?.pagination?.totalPages ?? data.meta?.totalPages ?? data.data?.pagination?.totalPages;
+    if (!newPosts.length || (typeof totalPages === "number" ? page >= totalPages : batch.length < limit)) return posts;
+  }
+}
